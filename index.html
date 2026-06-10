@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>PubMed 文獻同步面板</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 50px auto; padding: 20px; background: #f4f6f9; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h2 { color: #333; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        select, input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        button:hover { background: #218838; }
+        #status { margin-top: 15px; text-align: center; font-weight: bold; color: #28a745; line-height: 1.4; white-space: pre-line; }
+    </style>
+</head>
+<body>
+
+    <h2>PubMed 全期刊論文同步面板</h2>
+    
+    <div class="form-group">
+        <label for="topic">輸入主題 / 關鍵字：</label>
+        <input type="text" id="topic" placeholder="例如: depression, AI in medicine, CRISPR..." value="depression">
+    </div>
+
+    <div class="form-group">
+        <label for="year">選擇年份：</label>
+        <select id="year">
+            <option value="2026">2026 年</option>
+            <option value="2025">2025 年</option>
+            <option value="2024">2024 年</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="maxResults">限制擷取篇數：</label>
+        <select id="maxResults">
+            <option value="5">最多 5 篇</option>
+            <option value="10" selected>最多 10 篇</option>
+            <option value="20">最多 20 篇</option>
+            <option value="50">最多 50 篇</option>
+        </select>
+    </div>
+
+    <button onclick="startSync()">🚀 開始同步到 Google & NotebookLM</button>
+    
+    <div id="status"></div>
+
+    <script>
+        function startSync() {
+            // ⚠️ 請記得在這裡貼上你的 GAS 網頁應用程式 URL ⚠️
+            const gasWebServiceUrl = "https://script.google.com/macros/s/AKfycbwL3mIQnxX-PSx_16HHejVpkAD31KIoexVWDZul-jF6JEhxAT7qWikihubZXWVD7r1zYQ/exec"; 
+            
+            const statusDiv = document.getElementById('status');
+            statusDiv.style.color = "#555";
+            statusDiv.innerText = "正在連線 Google 系統並搜尋 PubMed (全期刊) 中，請稍候...";
+
+            const data = {
+                topic: document.getElementById('topic').value.trim(),
+                year: document.getElementById('year').value,
+                maxResults: document.getElementById('maxResults').value
+            };
+
+            if(!data.topic) {
+                statusDiv.style.color = "#dc3545";
+                statusDiv.innerText = "請輸入主題關鍵字！";
+                return;
+            }
+
+            fetch(gasWebServiceUrl, {
+                method: 'POST',
+                mode: 'no-cors', 
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                statusDiv.style.color = "#28a745";
+                statusDiv.innerText = "指令已成功送出！\n系統會自動跳過重複抓過的論文。\n現在可以去 Google Drive 檢查新文件，並去 NotebookLM 按重新整理囉！";
+            })
+            .catch(error => {
+                statusDiv.style.color = "#dc3545";
+                statusDiv.innerText = "發生錯誤: " + error;
+            });
+        }
+    </script>
+</body>
+</html>
